@@ -1,0 +1,90 @@
+plugins {
+	id 'java'
+	id 'war'
+	id 'org.springframework.boot' version '4.0.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.reactivespring'
+version = '0.0.1-SNAPSHOT'
+description = 'Spring Reactive'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webflux-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// ------------------------------------------------------
+// 1. DEFINE A CLEAN INTEGRATION TEST SOURCE SET
+// ------------------------------------------------------
+sourceSets {
+    integrationTest {
+        java.srcDir("src/integrationTest/java")
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
+// ------------------------------------------------------
+// 2. ADD INTEGRATION TEST CONFIGURATION WITHOUT RESOLUTION PROBLEMS
+// ------------------------------------------------------
+configurations {
+    integrationTestImplementation.extendsFrom testImplementation
+    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+// ------------------------------------------------------
+// 3. CREATE THE INTEGRATION TEST TASK (MODERN GRADLE API)
+// ------------------------------------------------------
+tasks.register("integrationTest", Test) {
+    description = "Runs integration tests."
+    group = "verification"
+
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+
+    shouldRunAfter(tasks.named("test"))
+
+    useJUnitPlatform()
+}
+
+// ------------------------------------------------------
+// 4. MAKE `check` RUN INTEGRATION TESTS
+// ------------------------------------------------------
+tasks.named("check") {
+    dependsOn(tasks.named("integrationTest"))
+}
+
+
+
+
+

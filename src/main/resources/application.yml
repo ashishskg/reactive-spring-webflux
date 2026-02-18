@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: reactive-spring-webflux
+  profiles:
+    active: local
+---
+spring:
+  config:
+    activate:
+      on-profile:
+        - local
+  mongodb:
+      host: localhost
+      port: 27017
+      database: local
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  mongodb:
+    host: localhost
+    port: 27017
+    database: local
